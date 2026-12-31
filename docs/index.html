@@ -3,242 +3,444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SwiftGallery v1.0.0 — Pure AMOLED Release Page</title>
+  <title>SwiftGallery — v1.0.0</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
+      --bg: #000000;
+      --surface: #0A0A0A;
+      --rule: #1A1A1A;
+      --rule-strong: #2B2B2B;
+      --ink: #FAFAFA;
+      --muted: #8E8E93;
+      --dim: #5A5A5E;
     }
+
     html, body {
-      background-color: #000000 !important;
-      color: #F2F4F8 !important;
+      background: var(--bg);
+      color: var(--ink);
       margin: 0;
       padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .amoled-card {
-      background-color: #0A0B0E;
-      border: 1px solid #1C2029;
+
+    .font-display {
+      letter-spacing: -0.04em;
+      line-height: 0.98;
     }
-    .amoled-pill {
-      background-color: #0D1117;
-      border: 1px solid #1F2633;
+
+    .font-exif {
+      font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
     }
-    .accent-glow {
-      background: radial-gradient(600px circle at 50% -10%, rgba(91, 157, 255, 0.14), transparent 65%);
+
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      background: #080808;
+      cursor: pointer;
     }
-    .btn-primary {
-      background-color: #5B9DFF;
-      color: #051124;
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
-    .btn-primary:hover {
-      background-color: #77AEFF;
+
+    .photo-frame:hover img {
+      transform: scale(1.028);
     }
-    .btn-ghost {
-      background-color: #0D1117;
-      border: 1px solid #242A36;
-      color: #E5E9F0;
+
+    .photo-frame .exif-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 32px 14px 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+      opacity: 0;
+      transition: opacity 0.28s ease;
     }
-    .btn-ghost:hover {
-      border-color: #3A4458;
-      background-color: #131720;
+
+    .photo-frame:hover .exif-overlay,
+    .photo-frame:focus-visible .exif-overlay {
+      opacity: 1;
+    }
+
+    .btn-white {
+      background: #FAFAFA;
+      color: #000000;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-white:hover {
+      background: #E4E4E7;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #FAFAFA;
+      border: 1px solid var(--rule-strong);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: #52525B;
+      background: #0E0E0E;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .photo-frame img,
+      .photo-frame .exif-overlay,
+      .btn-white,
+      .btn-outline {
+        transition: none !important;
+      }
+      .photo-frame:hover img {
+        transform: none;
+      }
+    }
+
+    #lightbox {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-[#5B9DFF]/30 selection:text-white">
-  <div class="min-h-screen accent-glow">
-    <!-- Top Navigation -->
-    <header class="sticky top-0 z-20 backdrop-blur-md bg-black/80 border-b border-[#161922]">
-      <div class="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg flex items-center justify-center bg-[#5B9DFF]">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M4 18l4.5-5.5L12 16.5l3-3.5 5 5H4z" fill="#051124"/>
-              <circle cx="8.5" cy="8.5" r="2.2" fill="#051124"/>
-            </svg>
+<body class="selection:bg-white/20 selection:text-white">
+
+  <!-- Quiet Minimal Header -->
+  <header class="sticky top-0 z-30 bg-black/85 backdrop-blur-md border-b border-[#141414]">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 text-[#FAFAFA] hover:opacity-80 transition">
+        <!-- Minimal geometric aperture frame mark -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="M3 16.5l5.5-5.5L13 15.5l3-3L21 17.5" />
+          <circle cx="9" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+        <span class="text-sm font-medium tracking-tight">SwiftGallery</span>
+      </a>
+
+      <nav class="flex items-center gap-6 text-xs text-[#8E8E93]">
+        <a href="#exhibition" class="hidden sm:inline hover:text-white transition">Showcase</a>
+        <a href="#craft" class="hidden sm:inline hover:text-white transition">Craft</a>
+        <a href="#download" class="hidden sm:inline hover:text-white transition">Download</a>
+        <a href="https://github.com/mshfqdev/SwiftGallery" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: Editorial Minimal -->
+    <section class="max-w-6xl mx-auto px-6 pt-16 pb-12 sm:pt-24 sm:pb-16">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+        <div class="max-w-2xl space-y-6">
+          <div class="font-exif text-[#8E8E93] uppercase">
+            Release 1.0.0 &nbsp;/&nbsp; Android 7–15 &nbsp;/&nbsp; Strictly Offline
           </div>
-          <span class="font-semibold text-sm tracking-tight text-[#F2F4F8]">SwiftGallery</span>
-          <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#0A1F18] border border-[#164232] text-[#2BD48F]">v1.0.0</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <a href="https://github.com/mshfqdev/SwiftGallery" target="_blank" rel="noopener noreferrer" class="text-xs text-[#9AA3B2] hover:text-white transition px-2.5 py-1.5">
-            GitHub
-          </a>
-          <a href="https://github.com/mshfqdev/SwiftGallery/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="btn-primary text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
-            Download APK
-          </a>
-        </div>
-      </div>
-    </header>
 
-    <main class="max-w-5xl mx-auto px-5 py-12 sm:py-16 space-y-14">
-      <!-- Hero -->
-      <section class="text-center space-y-6 max-w-2xl mx-auto">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full amoled-pill text-xs text-[#2BD48F] font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#2BD48F]"></span>
-          100% Offline • Zero Internet Permission
+          <h1 class="font-display text-5xl sm:text-7xl font-medium text-[#FAFAFA]">
+            Just your photos.<br />
+            <span class="text-[#6E6E73]">Nothing in the way.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-[#9A9AA0] font-normal leading-relaxed max-w-xl">
+            A quiet, pure-black Android gallery built for instant cold starts, zero-lag scrolling, and total privacy. No cloud sync. No accounts. No internet permission.
+          </p>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
-          A gallery app built for <span class="text-[#5B9DFF]">pure speed</span>.
-        </h1>
-
-        <p class="text-sm sm:text-base text-[#9AA3B2] leading-relaxed">
-          SwiftGallery is a lightweight native Android gallery designed to replace sluggish official apps.
-          Single-query <code class="font-mono text-xs text-[#D0D7E2] bg-[#12161F] px-1.5 py-0.5 rounded">MediaStore</code> indexing,
-          <code class="font-mono text-xs text-[#D0D7E2] bg-[#12161F] px-1.5 py-0.5 rounded">RGB_565</code> two-tier caching,
-          and zero bloat — compiled down to a <strong class="text-white">1.8 MB</strong> release APK.
-        </p>
-
-        <!-- Primary Download Actions -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
           <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-debug.apk"
-             class="btn-primary w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+             class="btn-white px-7 py-3.5 rounded-full text-sm font-medium inline-flex items-center justify-center gap-2.5 cursor-pointer">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            Download APK (5.6 MB)
+            Download APK &middot; 5.6 MB
           </a>
           <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-release-unsigned.apk"
-             class="btn-ghost w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition">
-            Unsigned Release (1.8 MB)
+             class="btn-outline px-6 py-2.5 rounded-full text-xs text-[#A1A1AA] hover:text-white inline-flex items-center justify-center gap-2 cursor-pointer">
+            Unsigned Release &middot; 1.8 MB
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Asymmetric Photography Showcase (Interactive Lightbox) -->
+    <section id="exhibition" class="max-w-6xl mx-auto px-6 pb-20 sm:pb-28">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+        <!-- Tall Left Print -->
+        <button type="button" onclick="openLightbox(0)" class="photo-frame md:col-span-5 aspect-[3/4] md:aspect-auto md:min-h-[520px] rounded-sm text-left focus:outline-none focus:ring-1 focus:ring-white/60">
+          <img src="./assets/dunes.jpg" alt="Minimalist desert sand dunes at blue hour" />
+          <div class="exif-overlay flex items-end justify-between gap-2">
+            <div>
+              <div class="text-xs text-white font-medium">Blue Hour Dunes</div>
+              <div class="font-exif text-white/65 mt-0.5">28mm &middot; f/2.8 &middot; 1/1250s &middot; ISO 64</div>
+            </div>
+            <span class="font-exif text-white/60">01</span>
+          </div>
+        </button>
+
+        <!-- Right Editorial Cluster -->
+        <div class="md:col-span-7 flex flex-col gap-4 sm:gap-5">
+          <!-- Wide Top Print -->
+          <button type="button" onclick="openLightbox(1)" class="photo-frame aspect-[4/3] md:aspect-[16/10] rounded-sm text-left focus:outline-none focus:ring-1 focus:ring-white/60">
+            <img src="./assets/coast.jpg" alt="Misty ocean coastline at dawn with volcanic rock" />
+            <div class="exif-overlay flex items-end justify-between gap-2">
+              <div>
+                <div class="text-xs text-white font-medium">Morning Mist, Coast</div>
+                <div class="font-exif text-white/65 mt-0.5">50mm &middot; f/4.0 &middot; 1/4s &middot; ISO 100</div>
+              </div>
+              <span class="font-exif text-white/60">02</span>
+            </div>
+          </button>
+
+          <!-- Bottom Pair -->
+          <div class="grid grid-cols-2 gap-4 sm:gap-5 flex-1">
+            <button type="button" onclick="openLightbox(2)" class="photo-frame aspect-square rounded-sm text-left focus:outline-none focus:ring-1 focus:ring-white/60">
+              <img src="./assets/arch.jpg" alt="Brutalist concrete interior with single shaft of light" />
+              <div class="exif-overlay flex items-end justify-between gap-2">
+                <div>
+                  <div class="text-xs text-white font-medium">Light Shaft</div>
+                  <div class="font-exif text-white/65 mt-0.5">35mm &middot; f/5.6 &middot; 1/125s</div>
+                </div>
+                <span class="font-exif text-white/60">03</span>
+              </div>
+            </button>
+
+            <button type="button" onclick="openLightbox(3)" class="photo-frame aspect-[3/4] sm:aspect-square rounded-sm text-left focus:outline-none focus:ring-1 focus:ring-white/60">
+              <img src="./assets/night.jpg" alt="Rain-slicked night street corner in Kuala Lumpur" />
+              <div class="exif-overlay flex items-end justify-between gap-2">
+                <div>
+                  <div class="text-xs text-white font-medium">Rain, Kuala Lumpur</div>
+                  <div class="font-exif text-white/65 mt-0.5">35mm &middot; f/1.8 &middot; ISO 800</div>
+                </div>
+                <span class="font-exif text-white/60">04</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between font-exif text-[#5A5A5E]">
+        <span>Tap any photograph to preview the full-screen viewer</span>
+        <span>04 / 04 &middot; PURE #000000</span>
+      </div>
+    </section>
+
+    <!-- Quiet Spec Strip (No boxed cards — just pure hairline typography) -->
+    <section class="border-y border-[#141414]">
+      <div class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <div class="text-3xl font-light tracking-tight text-white">1.8 <span class="text-base text-[#6E6E73]">MB</span></div>
+          <div class="font-exif text-[#6E6E73] mt-1.5 uppercase">Release Binary</div>
+        </div>
+        <div>
+          <div class="text-3xl font-light tracking-tight text-white">0</div>
+          <div class="font-exif text-[#6E6E73] mt-1.5 uppercase">Network Permissions</div>
+        </div>
+        <div>
+          <div class="text-3xl font-light tracking-tight text-white">50<span class="text-base text-[#6E6E73]">%</span></div>
+          <div class="font-exif text-[#6E6E73] mt-1.5 uppercase">Less Thumb Memory</div>
+        </div>
+        <div>
+          <div class="text-3xl font-light tracking-tight text-white">1</div>
+          <div class="font-exif text-[#6E6E73] mt-1.5 uppercase">MediaStore Query</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Craft / Release Notes -->
+    <section id="craft" class="max-w-6xl mx-auto px-6 py-20 sm:py-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="font-exif text-[#6E6E73] uppercase">Inside v1.0.0</div>
+          <h2 class="text-2xl sm:text-3xl font-medium tracking-tight text-white">
+            Engineered to feel invisible.
+          </h2>
+          <p class="text-sm text-[#8E8E93] leading-relaxed">
+            Built with native Android views, zero third-party image bloat, and a darkroom interface that disappears behind your photographs.
+          </p>
+        </div>
+
+        <div class="lg:col-span-8 divide-y divide-[#161616] border-t border-b border-[#161616]">
+          <div class="py-6 grid grid-cols-12 gap-4 items-baseline">
+            <span class="col-span-2 sm:col-span-1 font-exif text-[#5A5A5E]">01</span>
+            <h3 class="col-span-10 sm:col-span-4 text-sm font-medium text-white">Instant Indexing</h3>
+            <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-6 text-sm text-[#8E8E93] leading-relaxed">
+              Reads images and videos in one projected <span class="text-[#C7C7CC]">MediaStore.Files</span> cursor with a debounced observer. No recursive folder scans.
+            </p>
+          </div>
+
+          <div class="py-6 grid grid-cols-12 gap-4 items-baseline">
+            <span class="col-span-2 sm:col-span-1 font-exif text-[#5A5A5E]">02</span>
+            <h3 class="col-span-10 sm:col-span-4 text-sm font-medium text-white">Two-Tier Thumbnails</h3>
+            <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-6 text-sm text-[#8E8E93] leading-relaxed">
+              <span class="text-[#C7C7CC]">RGB_565</span> RAM cache paired with a fast disk cache and Android's native <span class="text-[#C7C7CC]">loadThumbnail</span> API for effortless 120Hz scrolling.
+            </p>
+          </div>
+
+          <div class="py-6 grid grid-cols-12 gap-4 items-baseline">
+            <span class="col-span-2 sm:col-span-1 font-exif text-[#5A5A5E]">03</span>
+            <h3 class="col-span-10 sm:col-span-4 text-sm font-medium text-white">Fling-Aware Decoding</h3>
+            <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-6 text-sm text-[#8E8E93] leading-relaxed">
+              Cancels off-screen decode signals the moment a tile recycles and pauses transient work during high-velocity flings.
+            </p>
+          </div>
+
+          <div class="py-6 grid grid-cols-12 gap-4 items-baseline">
+            <span class="col-span-2 sm:col-span-1 font-exif text-[#5A5A5E]">04</span>
+            <h3 class="col-span-10 sm:col-span-4 text-sm font-medium text-white">Seamless Viewer</h3>
+            <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-6 text-sm text-[#8E8E93] leading-relaxed">
+              In-memory handoff handles 10,000+ photo folders smoothly. Shows the cached thumbnail immediately while decoding full resolution with EXIF orientation.
+            </p>
+          </div>
+
+          <div class="py-6 grid grid-cols-12 gap-4 items-baseline">
+            <span class="col-span-2 sm:col-span-1 font-exif text-[#5A5A5E]">05</span>
+            <h3 class="col-span-10 sm:col-span-4 text-sm font-medium text-white">Offline Privacy</h3>
+            <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-6 text-sm text-[#8E8E93] leading-relaxed">
+              Favorites, hidden folders, sort order, and EXIF inspection all happen locally on device. The manifest declares no internet permission.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="max-w-6xl mx-auto px-6 pb-24">
+      <div class="border border-[#1A1A1A] bg-[#060606] rounded-sm p-8 sm:p-12 flex flex-col gap-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#161616] pb-6">
+          <div>
+            <div class="font-exif text-[#6E6E73] uppercase">GitHub Release &middot; Dec 31, 2026</div>
+            <h2 class="text-2xl sm:text-3xl font-medium tracking-tight text-white mt-2">Download v1.0.0</h2>
+          </div>
+          <a href="https://github.com/mshfqdev/SwiftGallery/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="font-exif text-[#8E8E93] hover:text-white transition">
+            github.com/mshfqdev/SwiftGallery &rarr;
           </a>
         </div>
 
-        <div class="text-xs text-[#6B7485]">
-          Android 7.0+ (API 24–35) • Released Dec 31, 2026 •
-          <a href="https://github.com/mshfqdev/SwiftGallery/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="text-[#5B9DFF] hover:underline">View GitHub Release</a>
-        </div>
-      </section>
-
-      <!-- Key Metrics Strip -->
-      <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="amoled-card rounded-2xl p-4 sm:p-5">
-          <div class="text-2xl font-bold font-mono text-white">0</div>
-          <div class="text-xs text-[#8892A4] mt-1">Network permissions</div>
-        </div>
-        <div class="amoled-card rounded-2xl p-4 sm:p-5">
-          <div class="text-2xl font-bold font-mono text-[#5B9DFF]">1.8 MB</div>
-          <div class="text-xs text-[#8892A4] mt-1">Minified release APK</div>
-        </div>
-        <div class="amoled-card rounded-2xl p-4 sm:p-5">
-          <div class="text-2xl font-bold font-mono text-[#2BD48F]">50%</div>
-          <div class="text-xs text-[#8892A4] mt-1">Less thumbnail RAM</div>
-        </div>
-        <div class="amoled-card rounded-2xl p-4 sm:p-5">
-          <div class="text-2xl font-bold font-mono text-white">1 query</div>
-          <div class="text-xs text-[#8892A4] mt-1">Unified MediaStore scan</div>
-        </div>
-      </section>
-
-      <!-- Feature Highlights -->
-      <section class="space-y-5">
-        <div class="flex items-center justify-between border-b border-[#161922] pb-3">
-          <h2 class="text-lg font-semibold text-white">What's in v1.0.0</h2>
-          <span class="text-xs font-mono text-[#6B7485]">Initial Release</span>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="amoled-card rounded-2xl p-5 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-[#0D1A2D] border border-[#1B355B] flex items-center justify-center text-[#5B9DFF] text-sm font-bold">1</div>
-            <h3 class="text-sm font-semibold text-white">Single-Query Indexing</h3>
-            <p class="text-xs text-[#8892A4] leading-relaxed">
-              Queries photos and videos in one projected <code class="font-mono text-[#C5CCD9]">MediaStore.Files</code> cursor with a debounced <code class="font-mono text-[#C5CCD9]">ContentObserver</code>. No slow folder walks.
-            </p>
-          </div>
-
-          <div class="amoled-card rounded-2xl p-5 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-[#0D1A2D] border border-[#1B355B] flex items-center justify-center text-[#5B9DFF] text-sm font-bold">2</div>
-            <h3 class="text-sm font-semibold text-white">Two-Tier Thumbnail Engine</h3>
-            <p class="text-xs text-[#8892A4] leading-relaxed">
-              L1 RAM cache using <code class="font-mono text-[#C5CCD9]">RGB_565</code> bitmaps + L2 disk cache keyed by <code class="font-mono text-[#C5CCD9]">id_dateModified</code>. Uses Android 10+ native <code class="font-mono text-[#C5CCD9]">loadThumbnail</code>.
-            </p>
-          </div>
-
-          <div class="amoled-card rounded-2xl p-5 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-[#0D1A2D] border border-[#1B355B] flex items-center justify-center text-[#5B9DFF] text-sm font-bold">3</div>
-            <h3 class="text-sm font-semibold text-white">Zero-Jank Fling Scrolling</h3>
-            <p class="text-xs text-[#8892A4] leading-relaxed">
-              Cancels off-screen <code class="font-mono text-[#C5CCD9]">CancellationSignal</code> tasks on recycle and skips transient decodes during high-velocity flings.
-            </p>
-          </div>
-
-          <div class="amoled-card rounded-2xl p-5 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-[#0A1F18] border border-[#164232] flex items-center justify-center text-[#2BD48F] text-sm font-bold">4</div>
-            <h3 class="text-sm font-semibold text-white">Instant Full-Screen Viewer</h3>
-            <p class="text-xs text-[#8892A4] leading-relaxed">
-              In-memory list handoff prevents <code class="font-mono text-[#C5CCD9]">TransactionTooLargeException</code> on 10,000+ item albums. Progressive thumbnail-to-full decode with pinch &amp; double-tap zoom.
-            </p>
-          </div>
-
-          <div class="amoled-card rounded-2xl p-5 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-[#0A1F18] border border-[#164232] flex items-center justify-center text-[#2BD48F] text-sm font-bold">5</div>
-            <h3 class="text-sm font-semibold text-white">Offline EXIF &amp; Controls</h3>
-            <p class="text-xs text-[#8892A4] leading-relaxed">
-              Inspect camera, aperture, ISO, exposure, resolution, and path offline. Multi-select batch Favorite, Share, and Scoped Storage Delete.
-            </p>
-          </div>
-
-          <div class="amoled-card rounded-2xl p-5 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-[#1F1219] border border-[#422031] flex items-center justify-center text-[#FF5C8A] text-sm font-bold">6</div>
-            <h3 class="text-sm font-semibold text-white">Pure AMOLED Dark Mode</h3>
-            <p class="text-xs text-[#8892A4] leading-relaxed">
-              Toggle true <code class="font-mono text-[#C5CCD9]">#000000</code> black background in Settings for zero glow on OLED displays and extra battery savings.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Release Assets Table -->
-      <section class="amoled-card rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-[#161922] flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-white">Release Assets — v1.0.0</h2>
-          <span class="text-xs text-[#6B7485]">Compiled automatically via GitHub Actions</span>
-        </div>
-        <div class="divide-y divide-[#161922]">
-          <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="text-sm font-mono font-medium text-white">SwiftGallery-debug.apk</div>
-              <div class="text-xs text-[#8892A4]">5.6 MB • Signed with debug key • <span class="text-[#2BD48F]">Ready to install directly</span></div>
+        <div class="divide-y divide-[#161616]">
+          <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-medium text-white">SwiftGallery-debug.apk</div>
+              <div class="font-exif text-[#6E6E73] mt-1">5.6 MB &middot; Signed with debug key &middot; Ready to install</div>
             </div>
             <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-debug.apk"
-               class="btn-primary text-xs font-semibold px-4 py-2 rounded-lg text-center shrink-0 transition">
-              Download
+               class="btn-white px-6 py-2.5 rounded-full text-xs font-medium text-center shrink-0 cursor-pointer">
+              Download APK
             </a>
           </div>
-          <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="text-sm font-mono font-medium text-white">SwiftGallery-release-unsigned.apk</div>
-              <div class="text-xs text-[#8892A4]">1.8 MB • R8 minified &amp; resource-shrunk • Requires signing before install</div>
+
+          <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-medium text-white">SwiftGallery-release-unsigned.apk</div>
+              <div class="font-exif text-[#6E6E73] mt-1">1.8 MB &middot; R8 minified &amp; resource-shrunk &middot; Bring your own keystore</div>
             </div>
             <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-release-unsigned.apk"
-               class="btn-ghost text-xs font-medium px-4 py-2 rounded-lg text-center shrink-0 transition">
-              Download
+               class="btn-outline px-6 py-2.5 rounded-full text-xs text-center shrink-0 cursor-pointer">
+              Download Unsigned
             </a>
           </div>
         </div>
-      </section>
-
-      <!-- Install Guide -->
-      <section class="amoled-card rounded-2xl p-5 sm:p-6 space-y-3">
-        <h2 class="text-sm font-semibold text-white">Quick Install</h2>
-        <ol class="space-y-2 text-xs text-[#9AA3B2] leading-relaxed list-decimal list-inside">
-          <li>Download <code class="font-mono text-white">SwiftGallery-debug.apk</code> on your Android device.</li>
-          <li>Open the APK file and allow <strong class="text-white">Install unknown apps</strong> if prompted.</li>
-          <li>Grant photo &amp; video storage access on first launch — everything stays 100% on your device.</li>
-        </ol>
-      </section>
-    </main>
-
-    <footer class="border-t border-[#161922] py-8 mt-8">
-      <div class="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7485]">
-        <span>SwiftGallery • Pure AMOLED Release Page</span>
-        <div class="flex items-center gap-4">
-          <a href="https://github.com/mshfqdev/SwiftGallery" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Source</a>
-          <a href="https://github.com/mshfqdev/SwiftGallery/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">All Releases</a>
-          <a href="https://github.com/mshfqdev/SwiftGallery/actions" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Build CI</a>
-        </div>
       </div>
-    </footer>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#141414] py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-exif text-[#5A5A5E]">
+      <span>SWIFTGALLERY &middot; 100% OFFLINE</span>
+      <div class="flex items-center gap-6">
+        <a href="https://github.com/mshfqdev/SwiftGallery" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">SOURCE</a>
+        <a href="https://github.com/mshfqdev/SwiftGallery/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">RELEASES</a>
+        <a href="https://github.com/mshfqdev/SwiftGallery/actions" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">ACTIONS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Pure Black Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/95 flex-col justify-between p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="flex items-center justify-between">
+      <div class="font-exif text-[#8E8E93]" id="lbCounter">01 / 04</div>
+      <button type="button" onclick="closeLightbox()" class="w-10 h-10 rounded-full border border-[#262626] flex items-center justify-center text-white/80 hover:text-white hover:border-[#52525B] transition cursor-pointer" aria-label="Close preview">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center min-h-0 my-4 relative">
+      <button type="button" onclick="stepLightbox(-1)" class="hidden sm:flex w-11 h-11 rounded-full border border-[#262626] items-center justify-center text-white/80 hover:text-white hover:border-[#52525B] transition absolute left-0 cursor-pointer" aria-label="Previous photo">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <img id="lbImage" src="" alt="" class="max-h-full max-w-full object-contain rounded-sm" />
+
+      <button type="button" onclick="stepLightbox(1)" class="hidden sm:flex w-11 h-11 rounded-full border border-[#262626] items-center justify-center text-white/80 hover:text-white hover:border-[#52525B] transition absolute right-0 cursor-pointer" aria-label="Next photo">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#181818] pt-4">
+      <div id="lbTitle" class="text-sm text-white font-medium"></div>
+      <div id="lbExif" class="font-exif text-[#8E8E93]"></div>
+    </div>
   </div>
+
+  <script>
+    const photos = [
+      { src: './assets/dunes.jpg', title: 'Blue Hour Dunes', exif: '28mm  ·  f/2.8  ·  1/1250s  ·  ISO 64  ·  4032 × 5376' },
+      { src: './assets/coast.jpg', title: 'Morning Mist, Coast', exif: '50mm  ·  f/4.0  ·  1/4s  ·  ISO 100  ·  5464 × 4096' },
+      { src: './assets/arch.jpg', title: 'Light Shaft', exif: '35mm  ·  f/5.6  ·  1/125s  ·  ISO 200  ·  4096 × 4096' },
+      { src: './assets/night.jpg', title: 'Rain, Kuala Lumpur', exif: '35mm  ·  f/1.8  ·  1/60s  ·  ISO 800  ·  4032 × 5376' }
+    ];
+
+    let lbIndex = 0;
+
+    function openLightbox(i) {
+      lbIndex = i;
+      updateLightbox();
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(delta) {
+      lbIndex = (lbIndex + delta + photos.length) % photos.length;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      const p = photos[lbIndex];
+      document.getElementById('lbImage').src = p.src;
+      document.getElementById('lbImage').alt = p.title;
+      document.getElementById('lbTitle').textContent = p.title;
+      document.getElementById('lbExif').textContent = p.exif;
+      document.getElementById('lbCounter').textContent =
+        String(lbIndex + 1).padStart(2, '0') + ' / ' + String(photos.length).padStart(2, '0');
+    }
+
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const open = !document.getElementById('lightbox').classList.contains('hidden');
+      if (!open) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+  </script>
 </body>
 </html>
