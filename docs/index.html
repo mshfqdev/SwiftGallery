@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftGallery v1.0.0 — Pure AMOLED Release Page</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #000000 !important;
+      color: #F2F4F8 !important;
+      margin: 0;
+      padding: 0;
+    }
+    .amoled-card {
+      background-color: #0A0B0E;
+      border: 1px solid #1C2029;
+    }
+    .amoled-pill {
+      background-color: #0D1117;
+      border: 1px solid #1F2633;
+    }
+    .accent-glow {
+      background: radial-gradient(600px circle at 50% -10%, rgba(91, 157, 255, 0.14), transparent 65%);
+    }
+    .btn-primary {
+      background-color: #5B9DFF;
+      color: #051124;
+    }
+    .btn-primary:hover {
+      background-color: #77AEFF;
+    }
+    .btn-ghost {
+      background-color: #0D1117;
+      border: 1px solid #242A36;
+      color: #E5E9F0;
+    }
+    .btn-ghost:hover {
+      border-color: #3A4458;
+      background-color: #131720;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#5B9DFF]/30 selection:text-white">
+  <div class="min-h-screen accent-glow">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-black/80 border-b border-[#161922]">
+      <div class="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center bg-[#5B9DFF]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M4 18l4.5-5.5L12 16.5l3-3.5 5 5H4z" fill="#051124"/>
+              <circle cx="8.5" cy="8.5" r="2.2" fill="#051124"/>
+            </svg>
+          </div>
+          <span class="font-semibold text-sm tracking-tight text-[#F2F4F8]">SwiftGallery</span>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#0A1F18] border border-[#164232] text-[#2BD48F]">v1.0.0</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="https://github.com/mshfqdev/SwiftGallery" target="_blank" rel="noopener noreferrer" class="text-xs text-[#9AA3B2] hover:text-white transition px-2.5 py-1.5">
+            GitHub
+          </a>
+          <a href="https://github.com/mshfqdev/SwiftGallery/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="btn-primary text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
+            Download APK
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-5 py-12 sm:py-16 space-y-14">
+      <!-- Hero -->
+      <section class="text-center space-y-6 max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full amoled-pill text-xs text-[#2BD48F] font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2BD48F]"></span>
+          100% Offline • Zero Internet Permission
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+          A gallery app built for <span class="text-[#5B9DFF]">pure speed</span>.
+        </h1>
+
+        <p class="text-sm sm:text-base text-[#9AA3B2] leading-relaxed">
+          SwiftGallery is a lightweight native Android gallery designed to replace sluggish official apps.
+          Single-query <code class="font-mono text-xs text-[#D0D7E2] bg-[#12161F] px-1.5 py-0.5 rounded">MediaStore</code> indexing,
+          <code class="font-mono text-xs text-[#D0D7E2] bg-[#12161F] px-1.5 py-0.5 rounded">RGB_565</code> two-tier caching,
+          and zero bloat — compiled down to a <strong class="text-white">1.8 MB</strong> release APK.
+        </p>
+
+        <!-- Primary Download Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-debug.apk"
+             class="btn-primary w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+            Download APK (5.6 MB)
+          </a>
+          <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-release-unsigned.apk"
+             class="btn-ghost w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition">
+            Unsigned Release (1.8 MB)
+          </a>
+        </div>
+
+        <div class="text-xs text-[#6B7485]">
+          Android 7.0+ (API 24–35) • Released Dec 31, 2026 •
+          <a href="https://github.com/mshfqdev/SwiftGallery/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="text-[#5B9DFF] hover:underline">View GitHub Release</a>
+        </div>
+      </section>
+
+      <!-- Key Metrics Strip -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="amoled-card rounded-2xl p-4 sm:p-5">
+          <div class="text-2xl font-bold font-mono text-white">0</div>
+          <div class="text-xs text-[#8892A4] mt-1">Network permissions</div>
+        </div>
+        <div class="amoled-card rounded-2xl p-4 sm:p-5">
+          <div class="text-2xl font-bold font-mono text-[#5B9DFF]">1.8 MB</div>
+          <div class="text-xs text-[#8892A4] mt-1">Minified release APK</div>
+        </div>
+        <div class="amoled-card rounded-2xl p-4 sm:p-5">
+          <div class="text-2xl font-bold font-mono text-[#2BD48F]">50%</div>
+          <div class="text-xs text-[#8892A4] mt-1">Less thumbnail RAM</div>
+        </div>
+        <div class="amoled-card rounded-2xl p-4 sm:p-5">
+          <div class="text-2xl font-bold font-mono text-white">1 query</div>
+          <div class="text-xs text-[#8892A4] mt-1">Unified MediaStore scan</div>
+        </div>
+      </section>
+
+      <!-- Feature Highlights -->
+      <section class="space-y-5">
+        <div class="flex items-center justify-between border-b border-[#161922] pb-3">
+          <h2 class="text-lg font-semibold text-white">What's in v1.0.0</h2>
+          <span class="text-xs font-mono text-[#6B7485]">Initial Release</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="amoled-card rounded-2xl p-5 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-[#0D1A2D] border border-[#1B355B] flex items-center justify-center text-[#5B9DFF] text-sm font-bold">1</div>
+            <h3 class="text-sm font-semibold text-white">Single-Query Indexing</h3>
+            <p class="text-xs text-[#8892A4] leading-relaxed">
+              Queries photos and videos in one projected <code class="font-mono text-[#C5CCD9]">MediaStore.Files</code> cursor with a debounced <code class="font-mono text-[#C5CCD9]">ContentObserver</code>. No slow folder walks.
+            </p>
+          </div>
+
+          <div class="amoled-card rounded-2xl p-5 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-[#0D1A2D] border border-[#1B355B] flex items-center justify-center text-[#5B9DFF] text-sm font-bold">2</div>
+            <h3 class="text-sm font-semibold text-white">Two-Tier Thumbnail Engine</h3>
+            <p class="text-xs text-[#8892A4] leading-relaxed">
+              L1 RAM cache using <code class="font-mono text-[#C5CCD9]">RGB_565</code> bitmaps + L2 disk cache keyed by <code class="font-mono text-[#C5CCD9]">id_dateModified</code>. Uses Android 10+ native <code class="font-mono text-[#C5CCD9]">loadThumbnail</code>.
+            </p>
+          </div>
+
+          <div class="amoled-card rounded-2xl p-5 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-[#0D1A2D] border border-[#1B355B] flex items-center justify-center text-[#5B9DFF] text-sm font-bold">3</div>
+            <h3 class="text-sm font-semibold text-white">Zero-Jank Fling Scrolling</h3>
+            <p class="text-xs text-[#8892A4] leading-relaxed">
+              Cancels off-screen <code class="font-mono text-[#C5CCD9]">CancellationSignal</code> tasks on recycle and skips transient decodes during high-velocity flings.
+            </p>
+          </div>
+
+          <div class="amoled-card rounded-2xl p-5 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-[#0A1F18] border border-[#164232] flex items-center justify-center text-[#2BD48F] text-sm font-bold">4</div>
+            <h3 class="text-sm font-semibold text-white">Instant Full-Screen Viewer</h3>
+            <p class="text-xs text-[#8892A4] leading-relaxed">
+              In-memory list handoff prevents <code class="font-mono text-[#C5CCD9]">TransactionTooLargeException</code> on 10,000+ item albums. Progressive thumbnail-to-full decode with pinch &amp; double-tap zoom.
+            </p>
+          </div>
+
+          <div class="amoled-card rounded-2xl p-5 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-[#0A1F18] border border-[#164232] flex items-center justify-center text-[#2BD48F] text-sm font-bold">5</div>
+            <h3 class="text-sm font-semibold text-white">Offline EXIF &amp; Controls</h3>
+            <p class="text-xs text-[#8892A4] leading-relaxed">
+              Inspect camera, aperture, ISO, exposure, resolution, and path offline. Multi-select batch Favorite, Share, and Scoped Storage Delete.
+            </p>
+          </div>
+
+          <div class="amoled-card rounded-2xl p-5 space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-[#1F1219] border border-[#422031] flex items-center justify-center text-[#FF5C8A] text-sm font-bold">6</div>
+            <h3 class="text-sm font-semibold text-white">Pure AMOLED Dark Mode</h3>
+            <p class="text-xs text-[#8892A4] leading-relaxed">
+              Toggle true <code class="font-mono text-[#C5CCD9]">#000000</code> black background in Settings for zero glow on OLED displays and extra battery savings.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Release Assets Table -->
+      <section class="amoled-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#161922] flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">Release Assets — v1.0.0</h2>
+          <span class="text-xs text-[#6B7485]">Compiled automatically via GitHub Actions</span>
+        </div>
+        <div class="divide-y divide-[#161922]">
+          <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-mono font-medium text-white">SwiftGallery-debug.apk</div>
+              <div class="text-xs text-[#8892A4]">5.6 MB • Signed with debug key • <span class="text-[#2BD48F]">Ready to install directly</span></div>
+            </div>
+            <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-debug.apk"
+               class="btn-primary text-xs font-semibold px-4 py-2 rounded-lg text-center shrink-0 transition">
+              Download
+            </a>
+          </div>
+          <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-mono font-medium text-white">SwiftGallery-release-unsigned.apk</div>
+              <div class="text-xs text-[#8892A4]">1.8 MB • R8 minified &amp; resource-shrunk • Requires signing before install</div>
+            </div>
+            <a href="https://github.com/mshfqdev/SwiftGallery/releases/download/v1.0.0/SwiftGallery-release-unsigned.apk"
+               class="btn-ghost text-xs font-medium px-4 py-2 rounded-lg text-center shrink-0 transition">
+              Download
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install Guide -->
+      <section class="amoled-card rounded-2xl p-5 sm:p-6 space-y-3">
+        <h2 class="text-sm font-semibold text-white">Quick Install</h2>
+        <ol class="space-y-2 text-xs text-[#9AA3B2] leading-relaxed list-decimal list-inside">
+          <li>Download <code class="font-mono text-white">SwiftGallery-debug.apk</code> on your Android device.</li>
+          <li>Open the APK file and allow <strong class="text-white">Install unknown apps</strong> if prompted.</li>
+          <li>Grant photo &amp; video storage access on first launch — everything stays 100% on your device.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#161922] py-8 mt-8">
+      <div class="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7485]">
+        <span>SwiftGallery • Pure AMOLED Release Page</span>
+        <div class="flex items-center gap-4">
+          <a href="https://github.com/mshfqdev/SwiftGallery" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Source</a>
+          <a href="https://github.com/mshfqdev/SwiftGallery/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">All Releases</a>
+          <a href="https://github.com/mshfqdev/SwiftGallery/actions" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Build CI</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
