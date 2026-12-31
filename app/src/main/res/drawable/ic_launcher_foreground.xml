@@ -4,13 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Minimalist geometric frame mark matching release page -->
     <path
-        android:fillColor="#5B9DFF"
-        android:pathData="M30,30h48c3.3,0 6,2.7 6,6v36c0,3.3 -2.7,6 -6,6H30c-3.3,0 -6,-2.7 -6,-6V36c0,-3.3 2.7,-6 6,-6z" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M34,30h40a4,4 0,0 1,4 4v40a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-40a4,4 0,0 1,4 -4z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FAFAFA" />
     <path
-        android:fillColor="#121926"
-        android:pathData="M32,68l13,-16l10,12l8,-10l13,14z" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M30,66l15,-15l12,12l8,-8l13,13"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FAFAFA"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
     <path
-        android:fillColor="#F2F4F8"
-        android:pathData="M43,43m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        android:fillColor="#FAFAFA"
+        android:pathData="M46,45m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
 </vector>

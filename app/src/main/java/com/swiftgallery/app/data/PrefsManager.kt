@@ -33,7 +33,7 @@ class PrefsManager(context: Context) {
         set(value) = prefs.edit().putString(KEY_MEDIA_SORT, value.name).apply()
 
     var amoledBlack: Boolean
-        get() = prefs.getBoolean(KEY_AMOLED_BLACK, false)
+        get() = prefs.getBoolean(KEY_AMOLED_BLACK, true)
         set(value) = prefs.edit().putBoolean(KEY_AMOLED_BLACK, value).apply()
 
     var showHiddenAlbums: Boolean

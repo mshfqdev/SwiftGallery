@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SwiftGallery</string>
-    <string name="offline_badge">100% Offline • No Internet Permission</string>
+    <string name="offline_badge">100% OFFLINE · NO INTERNET PERMISSION</string>
     <string name="permission_title">Storage access needed</string>
     <string name="permission_message">SwiftGallery works 100% offline to display your device photos and videos instantly. No data ever leaves your phone.</string>
     <string name="grant_permission">Grant Access</string>

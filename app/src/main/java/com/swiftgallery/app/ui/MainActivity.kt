@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity() {
                     app.repository.lastLoadDurationMs.collect { ms ->
                         val count = app.repository.allItems.value.size
                         if (count > 0) {
-                            binding.tvStats.text = "$count items • indexed in ${ms}ms • offline"
+                            binding.tvStats.text = "$count ITEMS · ${ms}MS · OFFLINE"
                         } else {
                             binding.tvStats.text = getString(R.string.offline_badge)
                         }
@@ -92,7 +92,7 @@ class MainActivity : AppCompatActivity() {
     private fun applyThemeBackground() {
         val bgColor = ContextCompat.getColor(
             this,
-            if (app.prefs.amoledBlack) R.color.sg_bg_amoled else R.color.sg_bg
+            if (app.prefs.amoledBlack) R.color.sg_bg_amoled else R.color.sg_bg_graphite
         )
         binding.rootLayout.setBackgroundColor(bgColor)
         window.statusBarColor = bgColor

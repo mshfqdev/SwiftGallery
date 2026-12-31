@@ -85,7 +85,7 @@ class MediaGridActivity : AppCompatActivity() {
     private fun applyThemeBackground() {
         val bgColor = ContextCompat.getColor(
             this,
-            if (app.prefs.amoledBlack) R.color.sg_bg_amoled else R.color.sg_bg
+            if (app.prefs.amoledBlack) R.color.sg_bg_amoled else R.color.sg_bg_graphite
         )
         binding.rootLayout.setBackgroundColor(bgColor)
         window.statusBarColor = bgColor
