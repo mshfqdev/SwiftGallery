@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SwiftGallery</string>
+    <string name="offline_badge">100% Offline • No Internet Permission</string>
+    <string name="permission_title">Storage access needed</string>
+    <string name="permission_message">SwiftGallery works 100% offline to display your device photos and videos instantly. No data ever leaves your phone.</string>
+    <string name="grant_permission">Grant Access</string>
+    <string name="search_albums">Search folders…</string>
+    <string name="search_media">Search files…</string>
+    <string name="no_media_found">No media found</string>
+    <string name="no_albums_found">No folders found</string>
+    <string name="sort">Sort</string>
+    <string name="columns">Columns</string>
+    <string name="settings">Settings</string>
+    <string name="refresh">Refresh</string>
+    <string name="share">Share</string>
+    <string name="delete">Delete</string>
+    <string name="favorite">Favorite</string>
+    <string name="info">Details</string>
+    <string name="hide_folder">Hide folder</string>
+    <string name="unhide_folder">Unhide folder</string>
+    <string name="clear_cache">Clear thumbnail cache</string>
+    <string name="cache_cleared">Thumbnail cache cleared</string>
+    <string name="filter_all">All</string>
+    <string name="filter_photos">Photos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="amoled_theme">AMOLED pure black background</string>
+    <string name="show_hidden">Show hidden folders</string>
+    <string name="play_video">Play video</string>
+</resources>
