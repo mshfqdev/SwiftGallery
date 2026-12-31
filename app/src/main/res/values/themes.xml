@@ -12,12 +12,21 @@
         <item name="android:statusBarColor">@color/sg_bg</item>
         <item name="android:navigationBarColor">@color/sg_bg</item>
         <item name="android:windowBackground">@color/sg_bg</item>
+        <item name="android:windowAnimationStyle">@style/Animation.SwiftGallery.Fade</item>
     </style>
 
     <style name="Theme.SwiftGallery.Viewer" parent="Theme.SwiftGallery">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/black</item>
         <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowIsTranslucent">false</item>
+    </style>
+
+    <style name="Animation.SwiftGallery.Fade" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
     </style>
 
     <style name="Widget.SwiftGallery.FilterChip" parent="Widget.Material3.Chip.Filter">
@@ -30,5 +39,24 @@
         <item name="chipMinHeight">32dp</item>
         <item name="textStartPadding">12dp</item>
         <item name="textEndPadding">12dp</item>
+    </style>
+
+    <style name="Theme.SwiftGallery.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:navigationBarColor">@color/sg_surface</item>
+        <item name="bottomSheetStyle">@style/Widget.SwiftGallery.BottomSheet</item>
+    </style>
+
+    <style name="Widget.SwiftGallery.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/sg_surface</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.SwiftGallery.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.SwiftGallery.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
     </style>
 </resources>

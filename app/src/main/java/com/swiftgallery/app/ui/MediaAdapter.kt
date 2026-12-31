@@ -3,18 +3,23 @@ package com.swiftgallery.app.ui
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.swiftgallery.app.data.MediaItem
 import com.swiftgallery.app.databinding.ItemMediaBinding
 import com.swiftgallery.app.media.FastThumbLoader
 
+/**
+ * Direct RecyclerView.Adapter optimized for instant 1-frame filter switching.
+ * Avoids async DiffUtil stalls when switching between All / Photos / Videos / Favorites
+ * on libraries with thousands of items.
+ */
 class MediaAdapter(
     private val thumbLoader: FastThumbLoader,
     private val onClick: (MediaItem, Int) -> Unit,
     private val onLongClick: (MediaItem, Int) -> Unit
-) : ListAdapter<MediaItem, MediaAdapter.MediaViewHolder>(DIFF_CALLBACK) {
+) : RecyclerView.Adapter<MediaAdapter.MediaViewHolder>() {
+
+    private var items: List<MediaItem> = emptyList()
 
     var thumbTargetPx: Int = 320
     var favoriteIds: Set<Long> = emptySet()
@@ -25,7 +30,14 @@ class MediaAdapter(
         setHasStableIds(true)
     }
 
-    override fun getItemId(position: Int): Long = getItem(position).id
+    fun replaceItems(newItems: List<MediaItem>) {
+        items = newItems
+        notifyDataSetChanged()
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    override fun getItemId(position: Int): Long = items[position].id
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MediaViewHolder {
         val binding = ItemMediaBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -33,7 +45,7 @@ class MediaAdapter(
     }
 
     override fun onBindViewHolder(holder: MediaViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(items[position])
     }
 
     override fun onViewRecycled(holder: MediaViewHolder) {
@@ -83,19 +95,6 @@ class MediaAdapter(
             val selected = selectedIds.contains(item.id)
             binding.viewSelectedOverlay.visibility = if (selected) View.VISIBLE else View.GONE
             binding.ivSelectedCheck.visibility = if (selected) View.VISIBLE else View.GONE
-        }
-    }
-
-    companion object {
-        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<MediaItem>() {
-            override fun areItemsTheSame(oldItem: MediaItem, newItem: MediaItem): Boolean {
-                return oldItem.id == newItem.id
-            }
-
-            override fun areContentsTheSame(oldItem: MediaItem, newItem: MediaItem): Boolean {
-                return oldItem.dateModifiedSec == newItem.dateModifiedSec &&
-                    oldItem.sizeBytes == newItem.sizeBytes
-            }
         }
     }
 }

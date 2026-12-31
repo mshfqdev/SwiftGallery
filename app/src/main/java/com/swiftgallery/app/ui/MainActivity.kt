@@ -45,6 +45,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        InsetsHelper.applySystemBarPadding(binding.rootLayout)
+
         setupRecyclerView()
         setupToolbar()
         applyThemeBackground()
@@ -64,9 +66,10 @@ class MainActivity : AppCompatActivity() {
                     app.repository.lastLoadDurationMs.collect { ms ->
                         val count = app.repository.allItems.value.size
                         if (count > 0) {
-                            binding.tvStats.text = "$count ITEMS · ${ms}MS · OFFLINE"
+                            binding.tvStats.text = "$count ITEMS · ${ms}MS"
+                            binding.tvStats.visibility = View.VISIBLE
                         } else {
-                            binding.tvStats.text = getString(R.string.offline_badge)
+                            binding.tvStats.visibility = View.GONE
                         }
                     }
                 }

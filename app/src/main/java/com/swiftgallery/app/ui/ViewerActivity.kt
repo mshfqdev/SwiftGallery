@@ -10,6 +10,8 @@ import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +23,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.exifinterface.media.ExifInterface
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.swiftgallery.app.R
 import com.swiftgallery.app.SwiftGalleryApp
 import com.swiftgallery.app.data.FormatUtils
@@ -29,6 +32,7 @@ import com.swiftgallery.app.databinding.ActivityViewerBinding
 import com.swiftgallery.app.databinding.ItemViewerPageBinding
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 class ViewerActivity : AppCompatActivity() {
 
@@ -56,12 +60,13 @@ class ViewerActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        InsetsHelper.applyOverlayBarInsets(binding.topBar, binding.bottomBar)
 
         val incomingData = intent.data
         if (intent.action == Intent.ACTION_VIEW && incomingData != null) {
             externalUri = incomingData
             binding.tvFileName.text = incomingData.lastPathSegment ?: "Image"
-            binding.tvCounter.text = "1 / 1"
+            binding.tvCounter.text = "01 / 01"
             binding.btnFavorite.visibility = View.GONE
             binding.btnDelete.visibility = View.GONE
             setupSingleExternalViewer(incomingData)
@@ -77,9 +82,15 @@ class ViewerActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
         binding.btnShare.setOnClickListener { shareCurrent() }
-        binding.btnInfo.setOnClickListener { showInfoDialog() }
+        binding.btnInfo.setOnClickListener { showDetailsSheet() }
         binding.btnFavorite.setOnClickListener { toggleFavoriteCurrent() }
         binding.btnDelete.setOnClickListener { deleteCurrent() }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun finish() {
+        super.finish()
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
     private fun setupSingleExternalViewer(uri: Uri) {
@@ -96,7 +107,9 @@ class ViewerActivity : AppCompatActivity() {
                 val maxDim = maxScreenDimension()
                 holder.signal?.cancel()
                 holder.signal = app.thumbLoader.loadFullImage(uri, false, maxDim) { bmp ->
-                    holder.binding.ivPhoto.setImageBitmap(bmp)
+                    if (bmp != null && !bmp.isRecycled) {
+                        holder.binding.ivPhoto.upgradeBitmap(bmp)
+                    }
                 }
             }
 
@@ -133,7 +146,7 @@ class ViewerActivity : AppCompatActivity() {
     private fun updateHeader(position: Int) {
         val item = items.getOrNull(position) ?: return
         binding.tvFileName.text = item.name
-        binding.tvCounter.text = "${position + 1} / ${items.size}"
+        binding.tvCounter.text = String.format(Locale.US, "%02d / %02d", position + 1, items.size)
         updateFavoriteIcon(item.id)
     }
 
@@ -199,58 +212,95 @@ class ViewerActivity : AppCompatActivity() {
         }
     }
 
-    private fun showInfoDialog() {
+    /**
+     * Pure-AMOLED bottom sheet displaying crisp hairline-separated EXIF & file metadata.
+     */
+    private fun showDetailsSheet() {
+        val sheet = BottomSheetDialog(this, R.style.Theme_SwiftGallery_BottomSheet)
+        val view = layoutInflater.inflate(R.layout.dialog_media_details, null)
+        sheet.setContentView(view)
+
+        val tvTitle = view.findViewById<TextView>(R.id.tvDetailTitle)
+        val tvSubtitle = view.findViewById<TextView>(R.id.tvDetailSubtitle)
+        val container = view.findViewById<LinearLayout>(R.id.containerDetailRows)
+        view.findViewById<View>(R.id.btnCloseDetails).setOnClickListener { sheet.dismiss() }
+
         val item = currentItem()
         if (item == null) {
-            AlertDialog.Builder(this)
-                .setTitle("Details")
-                .setMessage(externalUri?.toString() ?: "Unknown")
-                .setPositiveButton("Close", null)
-                .show()
+            tvTitle.text = externalUri?.lastPathSegment ?: "Media"
+            tvSubtitle.text = "EXTERNAL FILE"
+            addDetailRow(container, "URI", externalUri?.toString() ?: "Unknown")
+            sheet.show()
             return
         }
 
+        tvTitle.text = item.name
+        tvSubtitle.text = "${item.mimeType.uppercase(Locale.US)} · ${FormatUtils.formatFileSize(item.sizeBytes)}"
+
         val dateStr = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
             .format(Date(item.sortTimestampMs))
-        val sb = StringBuilder()
-        sb.appendLine("Name: ${item.name}")
-        sb.appendLine("Folder: ${item.bucketName}")
-        if (item.relativePath.isNotEmpty()) sb.appendLine("Path: ${item.relativePath}")
-        sb.appendLine("Size: ${FormatUtils.formatFileSize(item.sizeBytes)}")
-        sb.appendLine("Type: ${item.mimeType}")
+
+        addDetailRow(container, "DATE", dateStr)
+        addDetailRow(container, "FOLDER", item.bucketName)
         if (item.width > 0 && item.height > 0) {
-            sb.appendLine("Resolution: ${item.width} × ${item.height}")
+            addDetailRow(container, "DIMENSIONS", "${item.width} × ${item.height} px")
         }
         if (item.isVideo && item.formattedDuration.isNotEmpty()) {
-            sb.appendLine("Duration: ${item.formattedDuration}")
+            addDetailRow(container, "DURATION", item.formattedDuration)
         }
-        sb.appendLine("Date: $dateStr")
+        if (item.relativePath.isNotEmpty()) {
+            addDetailRow(container, "PATH", item.relativePath)
+        }
 
-        // Read optional EXIF metadata offline
         if (!item.isVideo) {
             runCatching {
                 contentResolver.openInputStream(item.contentUri)?.use { stream ->
                     val exif = ExifInterface(stream)
-                    val model = exif.getAttribute(ExifInterface.TAG_MODEL)
                     val make = exif.getAttribute(ExifInterface.TAG_MAKE)
+                    val model = exif.getAttribute(ExifInterface.TAG_MODEL)
                     val fNumber = exif.getAttribute(ExifInterface.TAG_F_NUMBER)
                     val iso = exif.getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY)
                     val exposure = exif.getAttribute(ExifInterface.TAG_EXPOSURE_TIME)
+                    val focal = exif.getAttribute(ExifInterface.TAG_FOCAL_LENGTH)
+
                     if (!make.isNullOrBlank() || !model.isNullOrBlank()) {
-                        sb.appendLine("Camera: ${listOfNotNull(make, model).joinToString(" ")}")
+                        val camera = listOfNotNull(make, model)
+                            .distinct()
+                            .joinToString(" ")
+                        addDetailRow(container, "CAMERA", camera)
                     }
-                    if (!fNumber.isNullOrBlank()) sb.appendLine("Aperture: f/$fNumber")
-                    if (!iso.isNullOrBlank()) sb.appendLine("ISO: $iso")
-                    if (!exposure.isNullOrBlank()) sb.appendLine("Exposure: ${exposure}s")
+
+                    val shotParts = ArrayList<String>()
+                    if (!fNumber.isNullOrBlank()) shotParts.add("f/$fNumber")
+                    if (!exposure.isNullOrBlank()) shotParts.add("${exposure}s")
+                    if (!iso.isNullOrBlank()) shotParts.add("ISO $iso")
+                    if (!focal.isNullOrBlank()) {
+                        val mm = focal.split("/").let {
+                            if (it.size == 2) {
+                                val num = it[0].toDoubleOrNull()
+                                val den = it[1].toDoubleOrNull()
+                                if (num != null && den != null && den != 0.0) {
+                                    "${(num / den).toInt()}mm"
+                                } else null
+                            } else focal
+                        }
+                        if (!mm.isNullOrBlank()) shotParts.add(mm)
+                    }
+                    if (shotParts.isNotEmpty()) {
+                        addDetailRow(container, "EXPOSURE", shotParts.joinToString(" · "))
+                    }
                 }
             }
         }
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.info)
-            .setMessage(sb.toString().trim())
-            .setPositiveButton("Close", null)
-            .show()
+        sheet.show()
+    }
+
+    private fun addDetailRow(container: LinearLayout, label: String, value: String) {
+        val row = layoutInflater.inflate(R.layout.item_detail_row, container, false)
+        row.findViewById<TextView>(R.id.tvLabel).text = label
+        row.findViewById<TextView>(R.id.tvValue).text = value
+        container.addView(row)
     }
 
     private fun toggleChrome() {
@@ -283,8 +333,7 @@ class ViewerActivity : AppCompatActivity() {
         }
 
         override fun onBindViewHolder(holder: PageHolder, position: Int) {
-            val item = items[position]
-            holder.bind(item)
+            holder.bind(items[position])
         }
 
         override fun onViewRecycled(holder: PageHolder) {
@@ -304,42 +353,33 @@ class ViewerActivity : AppCompatActivity() {
             loadSignal?.cancel()
             binding.ivPhoto.onSingleTap = { toggleChrome() }
 
-            // Stage 1: Instant thumbnail from L1 RAM cache if available (zero blank flash)
-            val cached = app.thumbLoader.getCachedThumbnail(item, 512)
-                ?: app.thumbLoader.getCachedThumbnail(item, 384)
-                ?: app.thumbLoader.getCachedThumbnail(item, 256)
-            if (cached != null && !cached.isRecycled) {
+            // Stage 1: Check ALL L1 RAM cache buckets so thumbnail appears immediately (zero flash)
+            val cached = app.thumbLoader.getAnyCachedThumbnail(item)
+            if (cached != null) {
                 binding.ivPhoto.setImageBitmap(cached)
             } else {
                 binding.ivPhoto.setImageBitmap(null)
             }
 
-            // Stage 2: High-res screen-fitted decode on IO pool
+            // Stage 2: Decode full screen-fitted image and upgrade smoothly preserving zoom/pan
             loadSignal = app.thumbLoader.loadFullImage(
                 uri = item.contentUri,
                 isVideo = item.isVideo,
                 maxDimensionPx = maxScreenDimension()
             ) { fullBitmap ->
                 if (fullBitmap != null && !fullBitmap.isRecycled) {
-                    binding.ivPhoto.setImageBitmap(fullBitmap)
+                    binding.ivPhoto.upgradeBitmap(fullBitmap)
                 }
             }
 
             if (item.isVideo) {
                 binding.btnPlayVideo.visibility = View.VISIBLE
                 binding.btnPlayVideo.setOnClickListener {
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(item.contentUri, item.mimeType.ifBlank { "video/*" })
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val intent = Intent(this@ViewerActivity, VideoPlayerActivity::class.java).apply {
+                        putExtra(VideoPlayerActivity.EXTRA_VIDEO_URI, item.contentUri.toString())
+                        putExtra(VideoPlayerActivity.EXTRA_VIDEO_TITLE, item.name)
                     }
-                    runCatching { startActivity(intent) }
-                        .onFailure {
-                            Toast.makeText(
-                                this@ViewerActivity,
-                                "No video player found",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
+                    startActivity(intent)
                 }
             } else {
                 binding.btnPlayVideo.visibility = View.GONE

@@ -169,6 +169,7 @@
             android:paddingEnd="14dp"
             android:paddingBottom="8dp"
             app:chipSpacingHorizontal="6dp"
+            app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true">
 

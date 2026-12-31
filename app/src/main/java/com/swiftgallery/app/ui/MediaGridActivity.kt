@@ -26,7 +26,10 @@ import com.swiftgallery.app.data.MediaItem
 import com.swiftgallery.app.data.SortOrder
 import com.swiftgallery.app.data.VirtualAlbums
 import com.swiftgallery.app.databinding.ActivityMediaGridBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MediaGridActivity : AppCompatActivity() {
 
@@ -41,6 +44,7 @@ class MediaGridActivity : AppCompatActivity() {
     private var currentItems: List<MediaItem> = emptyList()
     private val selectedIds = LinkedHashSet<Long>()
     private var pendingDeleteIds: Set<Long> = emptySet()
+    private var filterJob: Job? = null
 
     private val deleteLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -58,6 +62,8 @@ class MediaGridActivity : AppCompatActivity() {
         binding = ActivityMediaGridBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        InsetsHelper.applySystemBarPadding(binding.rootLayout)
+
         albumId = intent.getStringExtra(EXTRA_ALBUM_ID) ?: VirtualAlbums.ALL_MEDIA
         albumName = intent.getStringExtra(EXTRA_ALBUM_NAME) ?: "All Media"
         binding.tvTitle.text = albumName
@@ -69,7 +75,7 @@ class MediaGridActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 app.repository.allItems.collect {
-                    renderMedia()
+                    renderMedia(scrollToTop = false)
                 }
             }
         }
@@ -79,7 +85,7 @@ class MediaGridActivity : AppCompatActivity() {
         super.onResume()
         applyThemeBackground()
         adapter.favoriteIds = app.prefs.getFavoriteIds()
-        renderMedia()
+        renderMedia(scrollToTop = false)
     }
 
     private fun applyThemeBackground() {
@@ -151,7 +157,7 @@ class MediaGridActivity : AppCompatActivity() {
                 binding.etSearch.setText("")
                 binding.etSearch.visibility = View.GONE
                 currentQuery = ""
-                renderMedia()
+                renderMedia(scrollToTop = true)
             } else {
                 binding.etSearch.visibility = View.VISIBLE
                 binding.etSearch.requestFocus()
@@ -160,20 +166,23 @@ class MediaGridActivity : AppCompatActivity() {
 
         binding.etSearch.doAfterTextChanged { editable ->
             currentQuery = editable?.toString().orEmpty()
-            renderMedia()
+            renderMedia(scrollToTop = true)
         }
 
         binding.btnSort.setOnClickListener { showSortDialog() }
         binding.btnColumns.setOnClickListener { showColumnsDialog() }
 
         binding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
-            currentFilter = when (checkedIds.firstOrNull()) {
+            val newFilter = when (checkedIds.firstOrNull()) {
                 R.id.chipPhotos -> MediaFilter.PHOTOS
                 R.id.chipVideos -> MediaFilter.VIDEOS
                 R.id.chipFavorites -> MediaFilter.FAVORITES
                 else -> MediaFilter.ALL
             }
-            renderMedia()
+            if (newFilter != currentFilter) {
+                currentFilter = newFilter
+                renderMedia(scrollToTop = true)
+            }
         }
 
         binding.btnCancelSelect.setOnClickListener { clearSelection() }
@@ -189,13 +198,14 @@ class MediaGridActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
             clearSelection()
-            renderMedia()
+            renderMedia(scrollToTop = false)
         }
 
         binding.btnSelectShare.setOnClickListener { shareSelected() }
         binding.btnSelectDelete.setOnClickListener { deleteSelected() }
     }
 
+    @Suppress("DEPRECATION")
     private fun openViewer(startPosition: Int) {
         ViewerDataHolder.items = currentItems
         val intent = Intent(this, ViewerActivity::class.java).apply {
@@ -203,6 +213,7 @@ class MediaGridActivity : AppCompatActivity() {
             putExtra(ViewerActivity.EXTRA_ALBUM_NAME, albumName)
         }
         startActivity(intent)
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
     private fun toggleSelection(id: Long) {
@@ -228,7 +239,7 @@ class MediaGridActivity : AppCompatActivity() {
         } else {
             binding.toolbarNormal.visibility = View.GONE
             binding.toolbarSelection.visibility = View.VISIBLE
-            binding.tvSelectionCount.text = "${selectedIds.size} selected"
+            binding.tvSelectionCount.text = "${selectedIds.size} SELECTED"
         }
     }
 
@@ -307,7 +318,7 @@ class MediaGridActivity : AppCompatActivity() {
             .setTitle("Sort media")
             .setSingleChoiceItems(options, currentIdx) { dialog, which ->
                 app.prefs.mediaSortOrder = orders[which]
-                renderMedia()
+                renderMedia(scrollToTop = true)
                 dialog.dismiss()
             }
             .show()
@@ -330,17 +341,38 @@ class MediaGridActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun renderMedia() {
-        currentItems = app.repository.getMediaForAlbum(
-            albumId = albumId,
-            filter = currentFilter,
-            query = currentQuery
-        )
-        adapter.favoriteIds = app.prefs.getFavoriteIds()
-        adapter.submitList(currentItems)
-        binding.tvSubtitle.text =
-            if (currentItems.size == 1) "1 item" else "${currentItems.size} items"
-        binding.tvEmpty.visibility = if (currentItems.isEmpty()) View.VISIBLE else View.GONE
+    private fun renderMedia(scrollToTop: Boolean) {
+        val activeAlbumId = albumId
+        val activeFilter = currentFilter
+        val activeQuery = currentQuery
+        val favIds = app.prefs.getFavoriteIds()
+
+        filterJob?.cancel()
+        filterJob = lifecycleScope.launch {
+            val filtered = withContext(Dispatchers.Default) {
+                app.repository.getMediaForAlbum(
+                    albumId = activeAlbumId,
+                    filter = activeFilter,
+                    query = activeQuery
+                )
+            }
+            currentItems = filtered
+            adapter.favoriteIds = favIds
+            adapter.replaceItems(filtered)
+            if (scrollToTop) {
+                binding.rvMedia.scrollToPosition(0)
+            }
+            binding.tvSubtitle.text =
+                if (filtered.size == 1) "1 ITEM" else "${filtered.size} ITEMS"
+
+            if (filtered.isEmpty()) {
+                binding.rvMedia.visibility = View.GONE
+                binding.tvEmpty.visibility = View.VISIBLE
+            } else {
+                binding.rvMedia.visibility = View.VISIBLE
+                binding.tvEmpty.visibility = View.GONE
+            }
+        }
     }
 
     private fun computeThumbPx(columns: Int): Int {

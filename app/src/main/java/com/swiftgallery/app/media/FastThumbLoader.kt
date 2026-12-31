@@ -69,6 +69,16 @@ class FastThumbLoader(context: Context) {
         return memoryCache.get(thumbKey(item, bucketPx))
     }
 
+    /** Checks all thumbnail size buckets in L1 RAM cache (largest first) to prevent blank flashes. */
+    fun getAnyCachedThumbnail(item: MediaItem): Bitmap? {
+        val buckets = intArrayOf(640, 512, 384, 256)
+        for (b in buckets) {
+            val hit = memoryCache.get(thumbKey(item, b))
+            if (hit != null && !hit.isRecycled) return hit
+        }
+        return null
+    }
+
     /**
      * Loads a thumbnail into [imageView]. Returns immediately on L1 hit with zero allocations.
      */

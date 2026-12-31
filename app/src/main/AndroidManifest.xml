@@ -61,6 +61,12 @@
         </activity>
 
         <activity
+            android:name=".ui.VideoPlayerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SwiftGallery.Viewer"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />

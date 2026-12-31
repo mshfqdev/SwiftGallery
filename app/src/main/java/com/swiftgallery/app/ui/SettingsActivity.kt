@@ -23,6 +23,8 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        InsetsHelper.applySystemBarPadding(binding.rootLayout)
+
         applyThemeBackground()
         binding.btnBack.setOnClickListener { finish() }
 
